@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OPERATOR FILES // CLASSIFIED</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #0a0c10;
+  --panel:    #10141c;
+  --panel2:   #141920;
+  --border:   #1e2840;
+  --border2:  #2a3a5c;
+  --cyan:     #00e5ff;
+  --cyan-dim: #007a99;
+  --gold:     #e8b84b;
+  --gold-dim: #7a5c1a;
+  --red:      #ff3a3a;
+  --red-dim:  #8a1010;
+  --white:    #d0dce8;
+  --muted:    #5a7090;
+  --clip: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  --clip-sm: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Barlow Condensed', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0,0,0,0.07) 3px,
+    rgba(0,0,0,0.07) 4px
+  );
+  pointer-events: none;
+  z-index: 9997;
+}
+
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.diag {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.diag::before {
+  content: '';
+  position: absolute;
+  top: -20%; left: 60%;
+  width: 2px; height: 140%;
+  background: linear-gradient(to bottom, transparent, rgba(0,229,255,0.08), transparent);
+  transform: rotate(15deg);
+}
+.diag::after {
+  content: '';
+  position: absolute;
+  top: -20%; left: 75%;
+  width: 1px; height: 140%;
+  background: linear-gradient(to bottom, transparent, rgba(232,184,75,0.06), transparent);
+  transform: rotate(15deg);
+}
+
+.page { position: relative; z-index: 1; }
+
+header {
+  padding: 0;
+  border-bottom: 1px solid var(--border2);
+  background: linear-gradient(to right, var(--panel), rgba(16,20,28,0.6));
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: linear-gradient(to bottom, var(--cyan), var(--gold));
+}
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 40px 24px 52px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.header-title { display: flex; flex-direction: column; gap: 2px; }
+.header-eyebrow {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--cyan);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.header-main {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 30px rgba(0,229,255,0.3);
+}
+.header-main span { color: var(--cyan); }
+.header-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin-top: 6px;
+}
+.header-badge { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.badge-line {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+.badge-status {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--cyan);
+  background: rgba(0,229,255,0.06);
+  border: 1px solid rgba(0,229,255,0.2);
+  padding: 3px 10px;
+  clip-path: var(--clip-sm);
+  letter-spacing: 2px;
+}
+
+.ticker-wrap {
+  background: rgba(0,229,255,0.04);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  padding: 5px 0;
+}
+.ticker {
+  display: flex;
+  gap: 60px;
+  white-space: nowrap;
+  animation: ticker 24s linear infinite;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--cyan-dim);
+  letter-spacing: 2px;
+}
+.ticker span { color: var(--gold); }
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 36px 24px 60px;
+}
+
+.sec-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.sec-header::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 28px;
+  background: linear-gradient(to bottom, var(--cyan), transparent);
+}
+.sec-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--white);
+}
+.sec-title span { color: var(--cyan); }
+.sec-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--border2), transparent);
+}
+.sec-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.op-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 52px;
+}
+
+.op-card {
+  background: var(--panel);
+  clip-path: var(--clip);
+  border: 1px solid var(--border2);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: pointer;
+}
+.op-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,229,255,0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 1;
+}
+.op-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, var(--cyan), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 2;
+}
+.op-card:hover { border-color: var(--cyan-dim); transform: translateY(-3px); }
+.op-card:hover::after { opacity: 1; }
+
+.op-card .corner-tl, .op-card .corner-br {
+  position: absolute;
+  width: 14px; height: 14px;
+  z-index: 3;
+  pointer-events: none;
+}
+.op-card .corner-tl {
+  top: 0; left: 0;
+  border-top: 2px solid var(--cyan-dim);
+  border-left: 2px solid var(--cyan-dim);
+}
+.op-card .corner-br {
+  bottom: 0; right: 0;
+  border-bottom: 2px solid var(--cyan-dim);
+  border-right: 2px solid var(--cyan-dim);
+}
+
+.op-img-wrap {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: linear-gradient(160deg, #0d1520 0%, #07090e 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.op-img-wrap::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 60px;
+  background: linear-gradient(to top, var(--panel), transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── IMAGE FIX ── */
+.op-img-wrap img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+}
+.op-img-wrap img.img-error {
+  display: none;
+}
+/* Hide placeholders when a valid image is loaded */
+.op-img-wrap img:not(.img-error) ~ .placeholder-grid,
+.op-img-wrap img:not(.img-error) ~ .placeholder-icon-ak,
+.op-img-wrap img:not(.img-error) ~ .placeholder-text-ak {
+  display: none;
+}
+
+.placeholder-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+  background-size: 20px 20px;
+  z-index: 0;
+}
+.placeholder-icon-ak {
+  font-size: 2.2rem;
+  opacity: 0.4;
+  position: relative;
+  z-index: 0;
+}
+.placeholder-text-ak {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--cyan-dim);
+  letter-spacing: 2px;
+  text-align: center;
+  line-height: 1.6;
+  position: relative;
+  z-index: 0;
+  opacity: 0.7;
+}
+
+.rarity-bar {
+  display: flex;
+  gap: 3px;
+  padding: 8px 12px 0;
+  position: relative;
+  z-index: 2;
+}
+.star { color: var(--gold); font-size: 0.75rem; }
+.star.off { color: var(--border2); }
+
+.op-info {
+  padding: 8px 12px 14px;
+  position: relative;
+  z-index: 2;
+}
+.op-class-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--cyan);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.8;
+  margin-bottom: 3px;
+}
+.op-name {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #fff;
+  line-height: 1.1;
+}
+.op-desc {
+  margin-top: 5px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.op-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.op-id {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+.op-faction {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.8;
+}
+
+.danger-section {
+  margin-top: 10px;
+  background: var(--panel);
+  clip-path: var(--clip);
+  border: 1px solid var(--border2);
+  padding: 32px 36px;
+  position: relative;
+  overflow: hidden;
+}
+.danger-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 18px,
+    rgba(255,58,58,0.025) 18px,
+    rgba(255,58,58,0.025) 20px
+  );
+  pointer-events: none;
+}
+.danger-section::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, var(--red), transparent);
+}
+
+.danger-inner {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+.danger-text { flex: 1; min-width: 200px; }
+.danger-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--red);
+  letter-spacing: 4px;
+  margin-bottom: 6px;
+  animation: blink-red 1.4s step-end infinite;
+}
+@keyframes blink-red {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.danger-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #fff;
+}
+.danger-sub {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+
+.scare-btn {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  padding: 14px 36px;
+  border: 1px solid var(--red);
+  background: rgba(255,58,58,0.08);
+  color: var(--red);
+  cursor: crosshair;
+  clip-path: var(--clip-sm);
+  position: relative;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+  overflow: hidden;
+}
+.scare-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s;
+}
+.scare-btn:hover::before { transform: scaleX(1); }
+.scare-btn:hover { color: #fff; box-shadow: 0 0 30px rgba(255,58,58,0.4); }
+.scare-btn:active { transform: scale(0.96); }
+.scare-btn span { position: relative; z-index: 1; }
+
+#scare-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+}
+#scare-overlay.active { display: flex; }
+
+.scare-frame {
+  position: relative;
+  width: min(88vw, 560px);
+  aspect-ratio: 3/4;
+  animation: scare-in 0.12s cubic-bezier(0.2,1.6,0.4,1) forwards;
+}
+@keyframes scare-in {
+  from { transform: scale(0.2) rotate(-6deg); opacity: 0; filter: brightness(4); }
+  to   { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+}
+
+.scare-frame::before, .scare-frame::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+.scare-frame::before {
+  inset: 0;
+  border: 2px solid var(--red);
+  clip-path: var(--clip);
+  box-shadow: 0 0 60px rgba(255,0,0,0.6), inset 0 0 40px rgba(255,0,0,0.15);
+}
+.scare-frame::after {
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--red);
+  box-shadow: 0 0 20px var(--red);
+}
+
+#scare-img-wrap {
+  width: 100%;
+  height: 100%;
+  clip-path: var(--clip);
+  background: #0a0005;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  overflow: hidden;
+  position: relative;
+}
+#scare-img-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,0,0,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,0,0,0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.scare-flicker-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+  z-index: 1;
+}
+#scare-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+.scare-ph-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  color: rgba(255,80,80,0.7);
+  letter-spacing: 2px;
+  text-align: center;
+  line-height: 1.8;
+  position: relative;
+  z-index: 1;
+}
+
+.scare-hud {
+  position: absolute;
+  top: 12px; left: 12px; right: 12px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 3;
+  pointer-events: none;
+}
+.scare-hud-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--red);
+  letter-spacing: 2px;
+  animation: blink-red 0.6s step-end infinite;
+}
+
+.scare-corner {
+  position: absolute;
+  width: 20px; height: 20px;
+  z-index: 3;
+  pointer-events: none;
+}
+.scare-corner.tl { top: 8px; left: 8px; border-top: 2px solid var(--red); border-left: 2px solid var(--red); }
+.scare-corner.tr { top: 8px; right: 8px; border-top: 2px solid var(--red); border-right: 2px solid var(--red); }
+.scare-corner.bl { bottom: 8px; left: 8px; border-bottom: 2px solid var(--red); border-left: 2px solid var(--red); }
+.scare-corner.br { bottom: 8px; right: 8px; border-bottom: 2px solid var(--red); border-right: 2px solid var(--red); }
+
+.scare-close-hint {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  color: rgba(255,80,80,0.6);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  animation: blink-red 1.2s step-end infinite;
+}
+
+.flash {
+  position: fixed;
+  inset: 0;
+  background: red;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0;
+  animation: flash-anim 0.35s ease-out forwards;
+}
+@keyframes flash-anim {
+  0%  { opacity: 0.85; }
+  100%{ opacity: 0; }
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.footer-left {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+.footer-right {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--gold-dim);
+  letter-spacing: 1px;
+}
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  body { cursor: default; }
+  .header-inner { padding: 20px 16px 16px 24px; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .header-eyebrow { font-size: 0.6rem; letter-spacing: 2px; }
+  .header-sub { font-size: 0.62rem; letter-spacing: 1px; line-height: 1.6; }
+  .header-badge { align-items: flex-start; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  .badge-line { font-size: 0.6rem; }
+  .badge-status { font-size: 0.65rem; padding: 2px 8px; }
+  .ticker { font-size: 0.62rem; gap: 40px; }
+  .main { padding: 24px 14px 48px; }
+  .sec-title { font-size: 0.95rem; letter-spacing: 3px; }
+  .sec-num { font-size: 0.58rem; }
+  .op-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .op-name { font-size: 1.1rem; letter-spacing: 1px; }
+  .op-desc { font-size: 0.78rem; }
+  .danger-inner { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .scare-btn { width: 100%; text-align: center; font-size: 0.95rem; padding: 14px 20px; }
+  .scare-frame { width: min(92vw, 400px); }
+  .scare-close-hint { font-size: 0.6rem; letter-spacing: 2px; }
+  footer { flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 14px; }
+  .footer-left, .footer-right { font-size: 0.55rem; }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --clip: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    --clip-sm: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+  .header-inner { padding: 16px 12px 14px 20px; }
+  .header-main { font-size: clamp(1.6rem, 8vw, 2.2rem); letter-spacing: 2px; }
+  .header-sub { font-size: 0.58rem; letter-spacing: 0.5px; }
+  .op-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .op-img-wrap { aspect-ratio: 2/3; }
+  .rarity-bar { padding: 6px 10px 0; gap: 2px; }
+  .star { font-size: 0.65rem; }
+  .op-info { padding: 6px 10px 12px; }
+  .op-class-tag { font-size: 0.55rem; letter-spacing: 2px; }
+  .op-name { font-size: 0.95rem; }
+  .op-desc { font-size: 0.72rem; display: none; }
+  .op-bottom { margin-top: 6px; padding-top: 6px; }
+  .op-id, .op-faction { font-size: 0.55rem; }
+  .placeholder-icon-ak { font-size: 1.6rem; }
+  .placeholder-text-ak { font-size: 0.55rem; letter-spacing: 1px; }
+  .danger-section { padding: 20px 16px; }
+  .danger-title { font-size: 1.3rem; letter-spacing: 2px; }
+  .danger-sub { font-size: 0.8rem; }
+  .danger-label { font-size: 0.58rem; letter-spacing: 2px; }
+  .scare-frame { width: 95vw; }
+  .scare-ph-text { font-size: 0.62rem; }
+  .sec-header { gap: 8px; margin-bottom: 16px; }
+  .sec-title { font-size: 0.85rem; letter-spacing: 2px; }
+  .sec-line { display: none; }
+}
+
+@media (max-width: 360px) {
+  .op-grid { grid-template-columns: 1fr; }
+  .op-desc { display: block; }
+  .op-img-wrap { aspect-ratio: 3/4; }
+}
+
+@media (hover: none) {
+  .op-card:hover { transform: none; }
+  .op-card:hover::after { opacity: 0; }
+  .scare-btn:hover::before { transform: scaleX(0); }
+  .scare-btn:hover { color: var(--red); box-shadow: none; }
+  .op-card:active { border-color: var(--cyan-dim); opacity: 0.85; }
+  .scare-btn:active { background: rgba(255,58,58,0.25); color: #fff; transform: scale(0.97); }
+}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="diag"></div>
+
+<div class="page">
+
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <div class="header-eyebrow">// RHODES ISLAND INTEL ARCHIVE //</div>
+      <div class="header-main">OPERATOR <span>FILES</span></div>
+      <div class="header-sub">CLEARANCE: LEVEL-5 &nbsp;|&nbsp; STATUS: ACTIVE &nbsp;|&nbsp; CLASSIFIED</div>
+    </div>
+    <div class="header-badge">
+      <div class="badge-line">DATE: <span id="date-out"></span></div>
+      <div class="badge-line">UNIT: SQUAD ZERO</div>
+      <div class="badge-status">&#9654; ONLINE</div>
+    </div>
+  </div>
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span>&#11035;</span> OPERATOR DEPLOYMENT: STANDBY &nbsp;&middot;&nbsp;
+      <span>&#11035;</span> ORIGINIUM CONTAMINATION: NOMINAL &nbsp;&middot;&nbsp;
+      <span>&#11035;</span> MISSION BRIEFING: PENDING &nbsp;&middot;&nbsp;
+      <span>&#11035;</span> LOGISTICS: OPERATIONAL &nbsp;&middot;&nbsp;
+      <span>&#11035;</span> SARKAZ ACTIVITY: ELEVATED &nbsp;&middot;&nbsp;
+      <span>&#11035;</span> OPERATOR DEPLOYMENT: STANDBY &nbsp;&middot;&nbsp;
+      <span>&#11035;</span> ORIGINIUM CONTAMINATION: NOMINAL &nbsp;&middot;&nbsp;
+      <span>&#11035;</span> MISSION BRIEFING: PENDING &nbsp;&middot;&nbsp;
+      <span>&#11035;</span> LOGISTICS: OPERATIONAL &nbsp;&middot;&nbsp;
+      <span>&#11035;</span> SARKAZ ACTIVITY: ELEVATED &nbsp;&middot;&nbsp;
+    </div>
+  </div>
+</header>
+
+<div class="main">
+
+  <div class="sec-header">
+    <div class="sec-title"><span>&#9672;</span> OPERATOR ROSTER</div>
+    <div class="sec-line"></div>
+    <div class="sec-num">FILE_SET::01</div>
+  </div>
+
+  <div class="op-grid">
+
+    <!-- CARD 1 -->
+    <div class="op-card">
+      <div class="corner-tl"></div>
+      <div class="corner-br"></div>
+      <div class="op-img-wrap">
+        <img src="AAK.png" alt="Operator ZAI"/>
+        <div class="placeholder-grid"></div>
+        <div class="placeholder-icon-ak">&#11041;</div>
+        <div class="placeholder-text-ak">INSERT<br/>OPERATOR ART<br/>HERE</div>
+      </div>
+      <div class="rarity-bar">
+        <span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span>
+        <span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span>
+      </div>
+      <div class="op-info">
+        <div class="op-class-tag">// VANGUARD</div>
+        <div class="op-name">ZAI</div>
+        <div class="op-desc">The Vessel of Life.</div>
+        <div class="op-bottom">
+          <div class="op-id">OPR-001</div>
+          <div class="op-faction">The Strongest</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="op-card">
+      <div class="corner-tl"></div>
+      <div class="corner-br"></div>
+      <div class="op-img-wrap">
+        <img src="XIN4k.png" alt="Operator 2"/>
+        <div class="placeholder-grid"></div>
+        <div class="placeholder-icon-ak">&#11041;</div>
+        <div class="placeholder-text-ak">INSERT<br/>OPERATOR ART<br/>HERE</div>
+      </div>
+      <div class="rarity-bar">
+        <span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span>
+        <span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star off">&#9733;</span>
+      </div>
+      <div class="op-info">
+        <div class="op-class-tag">// CASTER</div>
+        <div class="op-name">XIN</div>
+        <div class="op-desc">Sheyron X Khemsy.</div>
+        <div class="op-bottom">
+          <div class="op-id">OPR-002</div>
+          <div class="op-faction">Traveler </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="op-card">
+      <div class="corner-tl"></div>
+      <div class="corner-br"></div>
+      <div class="op-img-wrap">
+        <img src="Khemsy.png" alt="Operator 3"/>
+        <div class="placeholder-grid"></div>
+        <div class="placeholder-icon-ak">&#11041;</div>
+        <div class="placeholder-text-ak">INSERT<br/>OPERATOR ART<br/>HERE</div>
+      </div>
+      <div class="rarity-bar">
+        <span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star">&#9733;</span>
+        <span class="star">&#9733;</span><span class="star off">&#9733;</span><span class="star off">&#9733;</span>
+      </div>
+      <div class="op-info">
+        <div class="op-class-tag">// SNIPER</div>
+        <div class="op-name">KEN</div>
+        <div class="op-desc">The Black Death.</div>
+        <div class="op-bottom">
+          <div class="op-id">OPR-003</div>
+          <div class="op-faction">Bullseye</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="op-card">
+      <div class="corner-tl"></div>
+      <div class="corner-br"></div>
+      <div class="op-img-wrap">
+        <img src="KHUF.png" alt="Operator 4"/>
+        <div class="placeholder-grid"></div>
+        <div class="placeholder-icon-ak">&#11041;</div>
+        <div class="placeholder-text-ak">INSERT<br/>OPERATOR ART<br/>HERE</div>
+      </div>
+      <div class="rarity-bar">
+        <span class="star">&#9733;</span><span class="star">&#9733;</span><span class="star off">&#9733;</span>
+        <span class="star off">&#9733;</span><span class="star off">&#9733;</span><span class="star off">&#9733;</span>
+      </div>
+      <div class="op-info">
+        <div class="op-class-tag">// MEDIC</div>
+        <div class="op-name">KHUFRA</div>
+        <div class="op-desc">I Think Therefore I am.</div>
+        <div class="op-bottom">
+          <div class="op-id">OPR-004</div>
+          <div class="op-faction">I Fuck Slave</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sec-header">
+    <div class="sec-title"><span style="color:var(--red)">&#9672;</span> RESTRICTED ACCESS</div>
+    <div class="sec-line"></div>
+    <div class="sec-num">FILE_SET::EX</div>
+  </div>
+
+  <div class="danger-section">
+    <div class="danger-inner">
+      <div class="danger-text">
+        <div class="danger-label">&#9888; WARNING // ENCRYPTED FILE DETECTED</div>
+        <div class="danger-title">UNKNOWN SIGNAL</div>
+        <div class="danger-sub">Accessing this file may trigger an anomalous response. Proceed at your own risk, Doctor.</div>
+      </div>
+      <button class="scare-btn" onclick="triggerScare()">
+        <span>&#11035; DECRYPT FILE</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-left">RHODES ISLAND PHARMACEUTICAL &middot; OC ARCHIVE &middot; ALL OPERATORS BELONG TO THEIR CREATOR</div>
+  <div class="footer-right">DO NOT DISTRIBUTE // CLASSIFIED</div>
+</footer>
+
+</div>
+
+<div id="scare-overlay">
+  <div class="scare-frame">
+    <div class="scare-corner tl"></div>
+    <div class="scare-corner tr"></div>
+    <div class="scare-corner bl"></div>
+    <div class="scare-corner br"></div>
+    <div id="scare-img-wrap">
+      <div class="scare-hud">
+        <span class="scare-hud-text">&#9888; ANOMALY DETECTED</span>
+        <span class="scare-hud-text">FILE::ERROR</span>
+      </div>
+      <img src="DCTTIMESAGA.jfif" alt="jumpscare 1" id="scare-img-1" class="scare-flicker-img"/>
+      <img src="deepth.jfif"      alt="jumpscare 2" id="scare-img-2" class="scare-flicker-img"/>
+      <div id="scare-placeholder">
+        <div class="scare-ph-icon">&#128065;</div>
+        <div class="scare-ph-text"></div>
+        <div class="scare-ph-icon" style="animation-delay:0.5s;">&#128065;</div>
+      </div>
+    </div>
+  </div>
+  <div class="scare-close-hint" id="close-hint">[ TAP ANYWHERE TO TERMINATE ]</div>
+</div>
+
+<audio id="scare-sound" src="EARRAPE.mp3" preload="auto"></audio>
+
+<audio id="scare-sound" src="screamlol.mp3" preload="auto"></audio>
+
+<script>
+  
+  
+const d = new Date();
+document.getElementById('date-out').textContent =
+  d.getFullYear() + '.' +
+  String(d.getMonth()+1).padStart(2,'0') + '.' +
+  String(d.getDate()).padStart(2,'0');
+
+const isTouch = window.matchMedia('(hover: none)').matches;
+document.getElementById('close-hint').textContent =
+  isTouch ? '[ TAP ANYWHERE TO TERMINATE ]' : '[ CLICK ANYWHERE TO TERMINATE ]';
+
+document.querySelectorAll('.op-img-wrap img').forEach(function(img) {
+  var src = img.getAttribute('src');
+  if (!src || src.trim() === '') {
+    img.classList.add('img-error');
+    return;
+  }
+  img.addEventListener('error', function() {
+    img.classList.add('img-error');
+  });
+});
+
+document.getElementById('scare-overlay').addEventListener('click', closeScare);
+document.getElementById('scare-overlay').addEventListener('touchend', function(e) {
+  e.preventDefault();
+  closeScare();
+}, { passive: false });
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeScare();
+});
+
+
+document.querySelector('.scare-btn').addEventListener('touchend', function(e) {
+  e.stopPropagation();
+}, { passive: true });
+
+var flickerInterval = null;
+
+function triggerScare() {
+  var flash = document.createElement('div');
+  flash.className = 'flash';
+  document.body.appendChild(flash);
+  setTimeout(function() { flash.remove(); }, 400);
+
+  var overlay = document.getElementById('scare-overlay');
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+
+  var sound = document.getElementById('scare-sound');
+  if (sound.getAttribute('src') && sound.getAttribute('src') !== '') {
+    sound.currentTime = 0;
+    sound.play().catch(function() {});
+  }
+
+  var shakeAmt = isTouch ? 8 : 16;
+  var tick = 0;
+  var shake = setInterval(function() {
+    document.body.style.transform =
+      tick % 2 === 0
+        ? 'translate(' + ((Math.random()-0.5)*shakeAmt) + 'px, ' + ((Math.random()-0.5)*(shakeAmt*0.6)) + 'px)'
+        : 'translate(0,0)';
+    tick++;
+    if (tick > 14) { clearInterval(shake); document.body.style.transform = ''; }
+  }, 45);
+
+  startFlicker();
+}
+
+function startFlicker() {
+  var img1 = document.getElementById('scare-img-1');
+  var img2 = document.getElementById('scare-img-2');
+  var placeholder = document.getElementById('scare-placeholder');
+
+  var hasSrc1 = img1.getAttribute('src') && img1.getAttribute('src') !== '';
+  var hasSrc2 = img2.getAttribute('src') && img2.getAttribute('src') !== '';
+
+  if (!hasSrc1 && !hasSrc2) {
+    placeholder.style.display = 'flex';
+    return;
+  }
+
+  placeholder.style.display = 'none';
+  var showingImg1 = true;
+  img1.style.display = hasSrc1 ? 'block' : 'none';
+  img2.style.display = 'none';
+
+  function flick() {
+    var delay = 40 + Math.random() * 140;
+    flickerInterval = setTimeout(function() {
+      if (showingImg1 && hasSrc2) {
+        img1.style.display = 'none';
+        img2.style.display = 'block';
+        showingImg1 = false;
+      } else {
+        img2.style.display = 'none';
+        img1.style.display = hasSrc1 ? 'block' : 'none';
+        showingImg1 = true;
+      }
+      flick();
+    }, delay);
+  }
+  flick();
+}
+
+function stopFlicker() {
+  clearTimeout(flickerInterval);
+  flickerInterval = null;
+  document.getElementById('scare-img-1').style.display = 'none';
+  document.getElementById('scare-img-2').style.display = 'none';
+  document.getElementById('scare-placeholder').style.display = 'flex';
+}
+
+function closeScare() {
+  document.getElementById('scare-overlay').classList.remove('active');
+  document.body.style.overflow = '';
+  var s = document.getElementById('scare-sound');
+  s.pause(); s.currentTime = 0;
+  stopFlicker();
+}
+</script>
+</body>
+</html>
